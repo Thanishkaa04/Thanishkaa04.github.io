@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Thanishkaa Saravanane | Research &amp; Engineering</title>
-  <meta name="description" content="Portfolio of Thanishkaa Saravanane. I build software and intelligent systems across machine learning, computer vision, control systems, full-stack development, and computational neuroscience." />
+  <meta name="description" content="Portfolio of Thanishkaa Saravanane. I build software and intelligent systems across real-time autonomous driving perception, machine learning, computer vision, control systems, and computational neuroscience." />
   <meta name="author" content="Thanishkaa Saravanane" />
   <meta property="og:title" content="Thanishkaa Saravanane | Research & Engineering" />
-  <meta property="og:description" content="I build software and intelligent systems across machine learning, computer vision, control systems, full-stack development, and computational neuroscience." />
+  <meta property="og:description" content="I build software and intelligent systems across real-time autonomous driving perception, machine learning, computer vision, control systems, and computational neuroscience." />
   <meta property="og:type" content="website" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -37,6 +37,17 @@
         height: 148px;
         flex-basis: 148px;
       }
+    }
+    .case-details {
+      margin-top: 1rem;
+    }
+    .case-details summary {
+      font-weight: 700;
+      color: var(--teal);
+      cursor: pointer;
+    }
+    .case-details .facts {
+      margin-top: 0.7rem;
     }
   </style>
 </head>
@@ -72,7 +83,7 @@
           <img class="hero-photo" src="assets/headshot.png" alt="Headshot of Thanishkaa Saravanane" width="228" height="228" />
         </div>
         <p class="lede">
-          I build software and intelligent systems across machine learning, computer vision, control systems, full-stack development, and computational neuroscience.
+          I build software and intelligent systems across real-time autonomous driving perception, machine learning, computer vision, control systems, and computational neuroscience.
         </p>
         <p class="hero-meta">
           I am pursuing a B.S. in Computer Science with minors in Entrepreneurship and Neural Computation, expected Spring 2028.
@@ -80,7 +91,6 @@
         <div class="hero-links">
           <a class="btn btn-primary" href="#work">Explore my work</a>
           <a class="btn btn-ghost" href="mailto:thanishkaas07@gmail.com">Email me</a>
-          <a class="btn btn-ghost" href="assets/Thanishkaa_Saravanane_Resume.pdf" download>Download résumé</a>
         </div>
       </div>
     </section>
@@ -89,6 +99,46 @@
       <div class="section-head">
         <h2>Featured work</h2>
       </div>
+
+      <article class="case case-alt" id="driverless">
+        <div class="case-copy">
+          <p class="case-meta">UW Formula Motorsports · Driverless · Sep 2026 – Present</p>
+          <h3>Real-time LiDAR perception for a driverless race car</h3>
+          <p>
+            Perception software for UW's Formula SAE Driverless race car: a real-time pipeline that
+            turns raw LiDAR scans into cone positions for planning.
+          </p>
+          <ul class="facts">
+            <li>Engineering a real-time ROS 2 C++ LiDAR perception stack on an NVIDIA Jetson AGX Orin, processing <strong>291,840-point</strong> scans through motion deskew, filtering, ground removal, clustering, and cone extraction algorithms in <strong>16 ms</strong> at <strong>10 Hz</strong>.</li>
+            <li>Benchmarked RANSAC, Himmelsbach, Patchwork++, and linefit to select the stack's ground filter.</li>
+            <li>Cut per-scan latency from <strong>34.7 ms</strong> to <strong>16.4 ms</strong> by profiling the ground filter and optimizing its arctangent with a 512-step lookup table on a 4-thread pool, holding under concurrent load.</li>
+            <li>Geometrically modeled the 192-beam EMX LiDAR to identify an optimal <strong>8°</strong> mount tilt that keeps cones at <strong>30 m</strong> distances detectable, and profiled the live driver for reliability and latency optimization.</li>
+          </ul>
+          <div class="tags">
+            <span>C++17</span><span>ROS 2</span><span>Linux</span><span>NVIDIA Jetson</span>
+            <span>UDP</span><span>Multithreading</span><span>Docker</span>
+          </div>
+        </div>
+        <div>
+          <figure class="case-media">
+            <button class="media-open" type="button" data-full="assets/lidar_latency_breakdown.png" data-alt="Bar charts: a 16.4 ms scan split into preprocessing (0.7 ms), ground filter (10 ms) and clustering/output (5.7 ms); binning step time for std::atan2 (15.8 ms), polynomial (5.99 ms) and lookup table (5.32 ms).">
+              <img src="assets/lidar_latency_breakdown.png" alt="Bar charts: a 16.4 ms scan split into preprocessing (0.7 ms), ground filter (10 ms) and clustering/output (5.7 ms); binning step time for std::atan2 (15.8 ms), polynomial (5.99 ms) and lookup table (5.32 ms)." />
+            </button>
+            <figcaption>Profiling the perception pipeline</figcaption>
+          </figure>
+          <details class="case-details">
+            <summary>How the mount tilt was chosen</summary>
+            <ul class="facts">
+              <li>The sensor has 192 beams with elevations α<sub>k</sub> = −12° + k·0.105° (k = 0…191), spanning −12° to +8°.</li>
+              <li>With the sensor tilted down by θ, beam k points β = θ − α<sub>k</sub> below horizontal.</li>
+              <li>At distance d ahead, the beam's height above ground is z(d) = H − d·tan β, with mount height H ≈ 1.0 m. It reaches the ground at d = H / tan β.</li>
+              <li>A beam hits a cone at distance d if 0 ≤ z(d) ≤ cone height (0.325 m for a small cone).</li>
+              <li>Beams are about 30·tan(0.105°) ≈ 5.5 cm apart at 30 m, so a cone only gets ~5–6 hits there if the dense part of the fan is aimed at cone height.</li>
+              <li>I counted beam hits for each tilt and treated a cone as seen when more than 5 beams hit it. Too little tilt sends the upper beams into the sky; too much makes far cones fall above the fan. 9° was the steepest tilt that still passed the 30 m check, and I chose 8° to leave margin for the car pitching forward under braking.</li>
+            </ul>
+          </details>
+        </div>
+      </article>
 
       <article class="case" id="biorobotics">
         <div class="case-copy">
